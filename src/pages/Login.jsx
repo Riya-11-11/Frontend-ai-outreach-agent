@@ -4,13 +4,13 @@ import { Link, useNavigate } from "react-router-dom";
 const Login = () => {
   const navigate = useNavigate();
 
-  // form state (user input store करने के लिए)
+  // form state (user input store )
   const [form, setForm] = useState({
     email: "",
     password: "",
   });
 
-  // error state (UI messages show करने के लिए)
+  // error state (UI messages show )
   const [errors, setErrors] = useState({});
 
   // input change handler
@@ -23,7 +23,7 @@ const Login = () => {
     }));
   };
 
-  // validation function (format check करता है)
+  // validation function (format check)
   const validate = () => {
     let newErrors = {};
 
