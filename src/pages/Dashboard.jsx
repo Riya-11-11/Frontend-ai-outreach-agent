@@ -1,182 +1,165 @@
-import {
-  FiBell,
-  FiPlus,
-  FiSend,
-  FiTrash2,
-  FiClock,
-} from "react-icons/fi";
-
+import { FiPlus, FiSend, FiClock } from "react-icons/fi";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
+import { useNavigate } from "react-router-dom";
+import { useTheme } from "../context/ThemeContext";
 
 export default function App() {
-  return (
-    <div className="flex min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100">
+  const { darkMode } = useTheme();
+  const navigate = useNavigate();
 
+  return (
+    <div
+      className={`flex min-h-screen transition-all duration-500 ${
+        darkMode
+          ? "bg-[#090B12] text-white"
+          : "bg-gradient-to-br from-gray-50 via-white to-gray-100 text-gray-900"
+      }`}
+    >
       <Sidebar />
 
       <div className="flex-1 flex flex-col">
-
         <Navbar />
 
-        <main className="flex-1 p-8 overflow-y-auto">
-
+        <main className="flex-1 overflow-y-auto p-8">
           {/* HEADER */}
-          <div className="flex items-start justify-between mb-8">
 
-            <div>
-              <p className="text-sm text-gray-500">Good Afternoon 👋</p>
+          <div className="mb-10">
+            <p
+              className={`text-sm ${
+                darkMode ? "text-gray-400" : "text-gray-500"
+              }`}
+            >
+              Good Afternoon 👋
+            </p>
 
-              <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 mt-1">
-                User{" "}
-                <span className="text-green-500 text-sm font-medium">
-                  ● Online
-                </span>
-              </h1>
+            <h1 className="text-4xl font-bold mt-2">Welcome Back</h1>
 
-              <p className="text-gray-500 mt-2">
-                Your AI outreach workspace is ready.
-              </p>
-            </div>
+            <p
+              className={`mt-3 ${darkMode ? "text-gray-400" : "text-gray-500"}`}
+            >
+              Create and manage your AI emails in one place.
+            </p>
 
-            <div className="flex items-center gap-3">
-
-              <button className="px-4 py-2 bg-white/70 backdrop-blur border rounded-xl text-sm shadow-sm hover:shadow-md transition">
-                Last synced 2 min ago
-              </button>
-
-              <button className="relative p-3 bg-white rounded-xl shadow hover:shadow-md transition">
-                <FiBell className="text-lg" />
-                <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
-              </button>
-
-              <button className="flex items-center gap-2 bg-gradient-to-r from-gray-900 to-gray-700 text-white px-5 py-2.5 rounded-xl hover:scale-[1.03] transition shadow-md">
-                <FiPlus />
-                Create Email
-              </button>
-
-            </div>
-
+            <button
+              onClick={() => navigate("/create-email")}
+              className={`mt-8 flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all duration-300 hover:scale-[1.03] shadow-lg ${
+                darkMode
+                  ? "bg-gradient-to-r from-indigo-500 to-purple-500 to-blue-500 text-white shadow-purple-500/30 hover:shadow-purple-500/50"
+                  : "bg-gradient-to-r from-gray-900 to-black text-white hover:shadow-xl"
+              }`}
+            >
+              <FiPlus className="text-lg" />
+              Create Email
+            </button>
           </div>
 
-          {/* TOP CARDS */}
-          <div className="grid grid-cols-3 gap-5">
+          {/* QUICK ACTIONS */}
 
-            <Card title="New Email" desc="Generate AI-powered outreach instantly" />
-            <Card title="Scheduled" desc="Emails waiting to be sent" />
-            <Card title="Sent Emails" desc="Delivered successfully" />
+          <h2 className="text-xl font-semibold mb-5">Quick Actions</h2>
 
+          <div className="grid gap-6 md:grid-cols-3">
+            <Card
+              title="Create Email"
+              desc="Generate a new AI email instantly."
+              icon={<FiPlus className="text-xl" />}
+              path="/create-email"
+            />
+
+            <Card
+              title="Scheduled"
+              desc="View all scheduled emails."
+              icon={<FiClock className="text-xl" />}
+              path="/scheduled-emails"
+            />
+
+            <Card
+              title="Sent Emails"
+              desc="See emails that have been sent."
+              icon={<FiSend className="text-xl" />}
+              path="/sent-emails"
+            />
           </div>
 
-          {/* STATS */}
-          <div className="grid grid-cols-4 gap-5 mt-6">
+          {/* OVERVIEW */}
 
-            <StatCard title="Emails Generated" value="4" change="+12% this week" color="green" />
-            <StatCard title="Emails Sent" value="2" change="+8% this week" color="green" />
-            <StatCard title="Scheduled" value="1" change="+3 today" color="blue" />
-            <StatCard title="Deleted" value="1" change="-2% today" color="red" />
+          <h2 className="text-xl font-semibold mt-12 mb-5">Overview</h2>
 
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <StatCard title="Emails Generated" value="4" />
+
+            <StatCard title="Emails Sent" value="2" />
+
+            <StatCard title="Scheduled" value="1" />
+
+            <StatCard title="Deleted" value="1" />
           </div>
-
-          {/* BOTTOM SECTION */}
-          <div className="grid grid-cols-2 gap-6 mt-8">
-
-            {/* RECENT ACTIVITY */}
-            <div className="bg-white/80 backdrop-blur rounded-3xl shadow-lg border p-6">
-
-              <h2 className="font-bold text-lg mb-5">Recent Activity</h2>
-
-              <Activity title="Partnership opportunity with A..." status="Scheduled" icon={<FiClock />} type="scheduled" />
-              <Activity title="Following up on our conversation" status="Sent" icon={<FiSend />} type="sent" />
-              <Activity title="Quick intro from MailFlow" status="Sent" icon={<FiSend />} type="sent" />
-              <Activity title="Removed outreach" status="Deleted" icon={<FiTrash2 />} type="deleted" />
-
-            </div>
-
-            {/* UPCOMING */}
-            <div className="bg-white/80 backdrop-blur rounded-3xl shadow-lg border p-6">
-
-              <h2 className="font-bold text-lg mb-5">
-                Upcoming Scheduled Emails
-              </h2>
-
-              <div className="text-xs text-gray-400 flex justify-between border-b pb-2">
-                <span>Recipient</span>
-                <span>Subject</span>
-                <span>Date</span>
-                <span>Status</span>
-              </div>
-
-              <div className="flex justify-between text-sm mt-4 py-3 hover:bg-gray-50 rounded-xl px-2 transition">
-
-                <span>Sarah Chen</span>
-                <span>Partnership opportunity...</span>
-                <span>5 Jul, 22:01</span>
-                <span className="text-yellow-600 font-medium bg-yellow-50 px-2 py-1 rounded-full text-xs">
-                  Scheduled
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
         </main>
       </div>
     </div>
   );
 }
 
-/* ---------- COMPONENTS ---------- */
+/* =====================
+      QUICK CARD
+===================== */
 
-function Card({ title, desc }) {
-  return (
-    <div className="bg-white/80 backdrop-blur border p-6 rounded-3xl shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-      <h3 className="font-semibold text-gray-900">{title}</h3>
-      <p className="text-sm text-gray-500 mt-2">{desc}</p>
-    </div>
-  );
-}
-
-function StatCard({ title, value, change, color }) {
-  const colors = {
-    green: "text-green-500 bg-green-50",
-    red: "text-red-500 bg-red-50",
-    blue: "text-blue-500 bg-blue-50",
-  };
+function Card({ title, desc, icon, path }) {
+  const { darkMode } = useTheme();
+  const navigate = useNavigate();
 
   return (
-    <div className="bg-white/80 backdrop-blur border p-5 rounded-3xl shadow-sm hover:shadow-md transition">
-      <p className="text-sm text-gray-500">{title}</p>
-      <h2 className="text-3xl font-bold mt-2">{value}</h2>
+    <div
+      onClick={() => navigate(path)}
+      className={`rounded-2xl border p-6 transition-all duration-300 group cursor-pointer hover:-translate-y-2 ${
+        darkMode
+          ? "bg-[#11141D] border-gray-800 hover:border-purple-500/60 hover:shadow-xl hover:shadow-purple-500/10"
+          : "bg-white border-gray-200 hover:border-blue-300 hover:shadow-xl"
+      }`}
+    >
+      <div
+        className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110 ${
+          darkMode
+            ? "bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-blue-500/20 text-blue-400 shadow-lg shadow-purple-500/20"
+            : "bg-gradient-to-br from-blue-100 to-indigo-100 text-blue-600"
+        }`}
+      >
+        {icon}
+      </div>
 
-      <p className={`text-xs mt-3 inline-block px-2 py-1 rounded-full ${colors[color]}`}>
-        {change}
+      <h3 className="mt-5 text-lg font-semibold">{title}</h3>
+
+      <p
+        className={`mt-2 text-sm leading-6 ${
+          darkMode ? "text-gray-400" : "text-gray-500"
+        }`}
+      >
+        {desc}
       </p>
     </div>
   );
 }
 
-function Activity({ title, status, icon, type }) {
-  const statusColor = {
-    sent: "bg-green-50 text-green-600",
-    scheduled: "bg-yellow-50 text-yellow-600",
-    deleted: "bg-red-50 text-red-600",
-  };
+/* =====================
+      STAT CARD
+===================== */
+
+function StatCard({ title, value }) {
+  const { darkMode } = useTheme();
 
   return (
-    <div className="flex items-center justify-between py-3 border-b last:border-none hover:bg-gray-50 px-2 rounded-xl transition">
-
-      <div className="flex items-center gap-3 text-sm text-gray-700">
-        <span className="text-gray-500">{icon}</span>
+    <div
+      className={`rounded-2xl border p-6 transition-all duration-300 hover:-translate-y-1 ${
+        darkMode
+          ? "bg-[#11141D] border-gray-800 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-500/10"
+          : "bg-white border-gray-200 hover:border-blue-300 hover:shadow-lg"
+      }`}
+    >
+      <p className={`text-sm ${darkMode ? "text-gray-400" : "text-gray-500"}`}>
         {title}
-      </div>
+      </p>
 
-      <span className={`text-xs px-3 py-1 rounded-full font-medium ${statusColor[type]}`}>
-        {status}
-      </span>
-
+      <h2 className="mt-3 text-4xl font-bold">{value}</h2>
     </div>
   );
 }
