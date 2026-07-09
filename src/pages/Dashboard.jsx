@@ -100,9 +100,9 @@ export default function App() {
   );
 }
 
-/* =====================
+/* 
       QUICK CARD
-===================== */
+ */
 
 function Card({ title, desc, icon, path }) {
   const { darkMode } = useTheme();
@@ -140,9 +140,9 @@ function Card({ title, desc, icon, path }) {
   );
 }
 
-/* =====================
+/* 
       STAT CARD
-===================== */
+ */
 
 function StatCard({ title, value }) {
   const { darkMode } = useTheme();

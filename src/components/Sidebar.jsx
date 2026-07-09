@@ -1,4 +1,6 @@
 import React from "react";
+import { NavLink } from "react-router-dom";
+
 import {
   FiGrid,
   FiMail,
@@ -6,67 +8,130 @@ import {
   FiSend,
   FiSettings,
   FiLogOut,
+  FiTrash2,
 } from "react-icons/fi";
 
+import { useTheme } from "../context/ThemeContext";
+
 const Sidebar = () => {
+  const { darkMode } = useTheme();
+
   return (
-    <div className="w-72 h-screen bg-gradient-to-b from-white via-gray-50 to-white border-r border-gray-200 flex flex-col">
-
+    <div
+      className={`w-72 h-screen flex flex-col border-r transition-all duration-500 ${
+        darkMode
+          ? "bg-[#090B12] border-gray-800 text-white"
+          : "bg-white border-gray-200 text-gray-900"
+      }`}
+    >
       {/* BRAND */}
-      <div className="px-8 py-7 border-b border-gray-200 bg-white/60 backdrop-blur">
-        <h2 className="text-3xl font-extrabold tracking-tight text-gray-900">
-          Mailflow <span className="text-gray-500">AI</span>
-        </h2>
-        <p className="text-xs text-gray-400 mt-1">
-          Smart email automation
-        </p>
+
+      <div
+        className={`px-8 py-7 border-b ${
+          darkMode ? "border-gray-800" : "border-gray-200"
+        }`}
+      >
+        <div className="flex items-center gap-3">
+          <div
+            className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+              darkMode
+                ? "bg-gradient-to-br from-indigo-500 to-purple-600 text-white shadow-lg shadow-indigo-500/30"
+                : "bg-gray-900 text-white"
+            }`}
+          >
+            <FiMail size={18} />
+          </div>
+
+          <div>
+            <h2 className="text-xl font-bold">MailFlow AI</h2>
+
+            <p
+              className={`text-xs ${
+                darkMode ? "text-gray-400" : "text-gray-500"
+              }`}
+            >
+              AI Outreach
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* NAV */}
+      {/* MENU */}
+
       <div className="flex-1 px-5 py-6 space-y-2">
+        <SideItem to="/dashboard" icon={<FiGrid />} label="Dashboard" />
 
-        <NavItem icon={<FiGrid />} label="Dashboard" active />
-        <NavItem icon={<FiMail />} label="Create Email" />
-        <NavItem icon={<FiClock />} label="Scheduled Emails" />
-        <NavItem icon={<FiSend />} label="Sent Emails" />
-        <NavItem icon={<FiSettings />} label="Settings" />
+        <SideItem to="/create-email" icon={<FiMail />} label="Create Email" />
 
+        <SideItem to="/scheduled-emails" icon={<FiClock />} label="Scheduled" />
+
+        <SideItem to="/sent-emails" icon={<FiSend />} label="Sent Emails" />
+
+        {/* FIXED DELETED EMAIL */}
+
+        <SideItem
+          to="/deleted-emails"
+          icon={<FiTrash2 />}
+          label="Deleted Emails"
+        />
+
+        <SideItem to="/settings" icon={<FiSettings />} label="Settings" />
       </div>
 
-      {/* FOOTER */}
-      <div className="p-5 border-t border-gray-200 bg-white/60 backdrop-blur">
+      {/* LOGOUT */}
 
-        <button className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 transition font-medium">
+      <div
+        className={`p-5 border-t ${
+          darkMode ? "border-gray-800" : "border-gray-200"
+        }`}
+      >
+        <button
+          className={`w-full flex items-center gap-3 justify-center py-3 rounded-xl transition font-medium ${
+            darkMode
+              ? "bg-gradient-to-r from-indigo-500 via-purple-500 to-blue-500 text-white shadow-lg shadow-purple-500/20 hover:scale-105"
+              : "bg-gray-900 hover:bg-black text-white"
+          }`}
+        >
           <FiLogOut />
           Logout
         </button>
-
       </div>
-
     </div>
   );
 };
 
 export default Sidebar;
 
-/* ---------- NAV ITEM ---------- */
+/* SIDE ITEM */
 
-function NavItem({ icon, label, active }) {
+function SideItem({ to, icon, label }) {
+  const { darkMode } = useTheme();
+
   return (
-    <button
-      className={`w-full flex items-center gap-3 px-5 py-3 rounded-xl text-sm font-medium transition
-        ${
-          active
-            ? "bg-gray-900 text-white shadow-md scale-[1.02]"
-            : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
-        }`}
-    >
-      <span className="text-lg">{icon}</span>
-      {label}
+    <NavLink
+      to={to}
+      className={({ isActive }) =>
+        `
+flex items-center gap-3 px-5 py-3 rounded-xl transition-all duration-300 text-sm font-medium
 
-      {active && (
-        <span className="ml-auto w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-      )}
-    </button>
+${
+  isActive
+    ? darkMode
+      ? "bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-blue-500/20 text-indigo-300 border border-purple-500/30 shadow-lg shadow-purple-500/10"
+      : "bg-gray-900 text-white"
+    : darkMode
+      ? "text-gray-400 hover:bg-[#11141D] hover:text-white"
+      : "text-gray-600 hover:bg-gray-100"
+}
+
+`
+      }
+    >
+      <span className={`text-lg ${darkMode ? "text-indigo-300" : ""}`}>
+        {icon}
+      </span>
+
+      {label}
+    </NavLink>
   );
 }
