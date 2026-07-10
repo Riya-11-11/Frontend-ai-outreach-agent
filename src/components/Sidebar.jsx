@@ -9,12 +9,15 @@ import {
   FiSettings,
   FiLogOut,
   FiTrash2,
+  FiFileText,
 } from "react-icons/fi";
 
 import { useTheme } from "../context/ThemeContext";
 
 const Sidebar = () => {
   const { darkMode } = useTheme();
+
+  const hasDraft = localStorage.getItem("hasDraft") === "true";
 
   return (
     <div
@@ -63,11 +66,16 @@ const Sidebar = () => {
 
         <SideItem to="/create-email" icon={<FiMail />} label="Create Email" />
 
+        <SideItem
+          to="/drafts"
+          icon={<FiFileText />}
+          label="Drafts"
+          highlight={hasDraft}
+        />
+
         <SideItem to="/scheduled-emails" icon={<FiClock />} label="Scheduled" />
 
         <SideItem to="/sent-emails" icon={<FiSend />} label="Sent Emails" />
-
-        {/* FIXED DELETED EMAIL */}
 
         <SideItem
           to="/deleted-emails"
@@ -104,30 +112,38 @@ export default Sidebar;
 
 /* SIDE ITEM */
 
-function SideItem({ to, icon, label }) {
+function SideItem({ to, icon, label, highlight }) {
   const { darkMode } = useTheme();
 
   return (
     <NavLink
       to={to}
       className={({ isActive }) =>
+        `flex items-center gap-3 px-5 py-3 rounded-xl transition-all duration-300 text-sm font-medium
+
+        ${
+          isActive
+            ? darkMode
+              ? "bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-blue-500/20 text-indigo-300 border border-purple-500/30 shadow-lg shadow-purple-500/10"
+              : "bg-gray-900 text-white"
+            : highlight
+              ? darkMode
+                ? "bg-purple-500/20 text-purple-300 border border-purple-500/30"
+                : "bg-gray-100 text-gray-900"
+              : darkMode
+                ? "text-gray-400 hover:bg-[#11141D] hover:text-white"
+                : "text-gray-600 hover:bg-gray-100"
+        }
+
         `
-flex items-center gap-3 px-5 py-3 rounded-xl transition-all duration-300 text-sm font-medium
-
-${
-  isActive
-    ? darkMode
-      ? "bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-blue-500/20 text-indigo-300 border border-purple-500/30 shadow-lg shadow-purple-500/10"
-      : "bg-gray-900 text-white"
-    : darkMode
-      ? "text-gray-400 hover:bg-[#11141D] hover:text-white"
-      : "text-gray-600 hover:bg-gray-100"
-}
-
-`
       }
     >
-      <span className={`text-lg ${darkMode ? "text-indigo-300" : ""}`}>
+      <span
+        className={`
+          text-lg
+          ${highlight ? "text-purple-500" : darkMode ? "text-indigo-300" : ""}
+        `}
+      >
         {icon}
       </span>
 

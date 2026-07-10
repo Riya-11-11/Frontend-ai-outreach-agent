@@ -3,30 +3,34 @@ import React, { useState } from "react";
 import Sidebar from "../components/Sidebar";
 import Navbar from "../components/Navbar";
 
-import { FiTrash2, FiRotateCcw, FiSearch } from "react-icons/fi";
+import { FiTrash2, FiRotateCcw, FiSearch, FiCheck } from "react-icons/fi";
 
 import { useTheme } from "../context/ThemeContext";
 
-const deletedEmailsData = [
+const initialDeletedEmails = [
   {
+    id: 1,
     recipient: "john@startup.com",
     subject: "Product update announcement",
     deletedAt: "Today, 11:20 AM",
     size: "12 KB",
   },
   {
+    id: 2,
     recipient: "marketing@company.com",
     subject: "Monthly newsletter",
     deletedAt: "Yesterday, 4:30 PM",
     size: "18 KB",
   },
   {
+    id: 3,
     recipient: "alex@design.io",
     subject: "Design collaboration",
     deletedAt: "Jun 30, 1:15 PM",
     size: "9 KB",
   },
   {
+    id: 4,
     recipient: "support@testmail.com",
     subject: "Support request",
     deletedAt: "Jun 25, 9:40 AM",
@@ -37,9 +41,41 @@ const deletedEmailsData = [
 const DeletedEmails = () => {
   const { darkMode } = useTheme();
 
+  const [deletedEmails, setDeletedEmails] = useState(initialDeletedEmails);
+
   const [search, setSearch] = useState("");
 
-  const filteredEmails = deletedEmailsData.filter(
+  const [message, setMessage] = useState("");
+
+  // Restore Email
+
+  const handleRestore = (id) => {
+    const restoredEmail = deletedEmails.find((email) => email.id === id);
+
+    setDeletedEmails((prev) => prev.filter((email) => email.id !== id));
+
+    setMessage(`${restoredEmail.subject} restored successfully`);
+
+    setTimeout(() => {
+      setMessage("");
+    }, 2500);
+  };
+
+  // Permanent Delete
+
+  const handlePermanentDelete = (id) => {
+    const deletedEmail = deletedEmails.find((email) => email.id === id);
+
+    setDeletedEmails((prev) => prev.filter((email) => email.id !== id));
+
+    setMessage(`${deletedEmail.subject} permanently deleted`);
+
+    setTimeout(() => {
+      setMessage("");
+    }, 2500);
+  };
+
+  const filteredEmails = deletedEmails.filter(
     (email) =>
       email.recipient.toLowerCase().includes(search.toLowerCase()) ||
       email.subject.toLowerCase().includes(search.toLowerCase()),
@@ -60,6 +96,21 @@ const DeletedEmails = () => {
 
         <div className="p-8 overflow-y-auto">
           <div className="max-w-7xl mx-auto">
+            {/* MESSAGE */}
+
+            {message && (
+              <div
+                className={`mb-5 flex items-center gap-2 px-5 py-3 rounded-xl w-fit ${
+                  darkMode
+                    ? "bg-green-500/20 text-green-300"
+                    : "bg-green-100 text-green-700"
+                }`}
+              >
+                <FiCheck />
+                {message}
+              </div>
+            )}
+
             {/* HEADER */}
 
             <div className="flex justify-between items-start mb-8">
@@ -78,7 +129,7 @@ const DeletedEmails = () => {
                   <h1 className="text-3xl font-bold">Deleted Emails</h1>
 
                   <p className="text-sm text-gray-500 mt-1">
-                    Manage emails that were moved to trash.
+                    Manage emails moved to trash.
                   </p>
                 </div>
               </div>
@@ -92,9 +143,7 @@ const DeletedEmails = () => {
               >
                 <p className="text-sm text-gray-500">Trash Items</p>
 
-                <h2 className="text-2xl font-bold">
-                  {deletedEmailsData.length}
-                </h2>
+                <h2 className="text-2xl font-bold">{deletedEmails.length}</h2>
               </div>
             </div>
 
@@ -138,20 +187,16 @@ const DeletedEmails = () => {
                 }`}
               >
                 <div>Recipient</div>
-
                 <div>Subject</div>
-
                 <div>Deleted At</div>
-
                 <div>Size</div>
-
                 <div>Actions</div>
               </div>
 
               {filteredEmails.length > 0 ? (
-                filteredEmails.map((email, index) => (
+                filteredEmails.map((email) => (
                   <div
-                    key={index}
+                    key={email.id}
                     className={`grid grid-cols-5 px-6 py-5 items-center border-b transition ${
                       darkMode
                         ? "border-gray-800 hover:bg-[#151923]"
@@ -170,10 +215,11 @@ const DeletedEmails = () => {
 
                     <div className="flex gap-3">
                       <button
-                        className={`p-2 rounded-lg transition ${
+                        onClick={() => handleRestore(email.id)}
+                        className={`p-2 rounded-lg ${
                           darkMode
-                            ? "bg-blue-500/20 text-blue-300 hover:bg-blue-500/30"
-                            : "bg-blue-50 text-blue-600 hover:bg-blue-100"
+                            ? "bg-blue-500/20 text-blue-300"
+                            : "bg-blue-50 text-blue-600"
                         }`}
                         title="Restore"
                       >
@@ -181,10 +227,11 @@ const DeletedEmails = () => {
                       </button>
 
                       <button
-                        className={`p-2 rounded-lg transition ${
+                        onClick={() => handlePermanentDelete(email.id)}
+                        className={`p-2 rounded-lg ${
                           darkMode
-                            ? "bg-red-500/20 text-red-300 hover:bg-red-500/30"
-                            : "bg-red-50 text-red-600 hover:bg-red-100"
+                            ? "bg-red-500/20 text-red-300"
+                            : "bg-red-50 text-red-600"
                         }`}
                         title="Delete permanently"
                       >

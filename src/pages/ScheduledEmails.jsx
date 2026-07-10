@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { FiSearch, FiEye, FiCalendar, FiTrash2, FiX } from "react-icons/fi";
 
@@ -22,76 +22,41 @@ export default function ScheduledEmails() {
     time: "",
   });
 
-  const [emailList, setEmailList] = useState([
-    {
-      id: 1,
-      name: "Sarah Chen",
-      email: "sarah@acme.co",
-      subject: "Partnership opportunity with Acme",
-      preview: "Hi Sarah, ...",
-      date: "5 Jul 2026",
-      time: "22:01",
-      status: "Scheduled",
-    },
+  const [emailList, setEmailList] = useState([]);
+  useEffect(() => {
+  const scheduled =
+    JSON.parse(localStorage.getItem("scheduledEmails")) || [];
 
-    {
-      id: 2,
-      name: "John Smith",
-      email: "john@gmail.com",
-      subject: "Meeting follow up",
-      preview: "Hello John, thanks for connecting...",
-      date: "2 Jul 2026",
-      time: "15:30",
-      status: "Sent",
-    },
+  setEmailList(scheduled);
 
-    {
-      id: 3,
-      name: "Emma Watson",
-      email: "emma@test.com",
-      subject: "Project discussion",
-      preview: "Hi Emma, let's discuss project...",
-      date: "1 Jul 2026",
-      time: "10:00",
-      status: "Deleted",
-    },
-  ]);
+}, []);
 
-  const tabs = [
-    {
-      value: "scheduled",
-      label: "Scheduled",
-      count: emailList.filter((mail) => mail.status === "Scheduled").length,
-    },
+ const tabs = [
+  {
+    value: "scheduled",
+    label: "Scheduled",
+    count: emailList.filter(
+      (mail) => mail.status === "Scheduled"
+    ).length,
+  },
+];
 
-    {
-      value: "sent",
-      label: "Sent",
-      count: emailList.filter((mail) => mail.status === "Sent").length,
-    },
 
-    {
-      value: "deleted",
-      label: "Deleted",
-      count: emailList.filter((mail) => mail.status === "Deleted").length,
-    },
-  ];
+const filteredEmails = emailList.filter((mail) => {
 
-  const filteredEmails = emailList.filter((mail) => {
-    const tabMatch =
-      tab === "scheduled"
-        ? mail.status === "Scheduled"
-        : tab === "sent"
-          ? mail.status === "Sent"
-          : mail.status === "Deleted";
+  const tabMatch =
+    mail.status === "Scheduled";
 
-    const searchMatch =
-      mail.name.toLowerCase().includes(search.toLowerCase()) ||
-      mail.email.toLowerCase().includes(search.toLowerCase()) ||
-      mail.subject.toLowerCase().includes(search.toLowerCase());
 
-    return tabMatch && searchMatch;
-  });
+  const searchMatch =
+    mail.name.toLowerCase().includes(search.toLowerCase()) ||
+    mail.email.toLowerCase().includes(search.toLowerCase()) ||
+    mail.subject.toLowerCase().includes(search.toLowerCase());
+
+
+  return tabMatch && searchMatch;
+
+});
 
   const handleDelete = (id) => {
     setEmailList((prev) =>
